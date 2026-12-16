@@ -1,0 +1,1057 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Apex Vault</title>
+<meta name="claude:search" content="A responsive website for an example luxury car company, ranking the five most expensive new cars in the world by reported price, with an about page, line drawings, a price comparison chart, a collector registration form and a contact page. Browse the ranking, sort by price, rarity or year, register or send a message. Dark and light themes with brass accents. Also known as a supercar showcase or hypercar price list.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout concept: a printed spec sheet. Hairline grids, condensed numerals, and brass reserved for price and rank. */
+:root {
+  --bg: #0e1218;
+  --surface: #151b24;
+  --surface-2: #1c2431;
+  --line: #2a3545;
+  --fg: #e8ecf1;
+  --muted: #9aa7b8;
+  --accent: #d4a65a;
+  --accent-ink: #17110a;
+  --focus: #f0c878;
+  --good: #6fcf97;
+  --bad: #ff8a80;
+  --font-display: 'Barlow Condensed', 'Arial Narrow', Impact, sans-serif;
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f0f2f5;
+    --surface: #ffffff;
+    --surface-2: #e7ebf0;
+    --line: #d3d9e2;
+    --fg: #0f1722;
+    --muted: #566376;
+    --accent: #8c6014;
+    --accent-ink: #ffffff;
+    --focus: #8c6014;
+    --good: #1f7a4a;
+    --bad: #b3261e;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f0f2f5;
+  --surface: #ffffff;
+  --surface-2: #e7ebf0;
+  --line: #d3d9e2;
+  --fg: #0f1722;
+  --muted: #566376;
+  --accent: #8c6014;
+  --accent-ink: #ffffff;
+  --focus: #8c6014;
+  --good: #1f7a4a;
+  --bad: #b3261e;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 50;
+}
+h1, h2, h3 { font-family: var(--font-display); text-transform: uppercase; letter-spacing: 0.01em; line-height: 1; margin: 0; text-wrap: balance; }
+h1 { font-size: clamp(2.8rem, 7.2vw, 5.2rem); font-weight: 700; }
+.h1-sm { font-size: clamp(2.4rem, 6vw, 3.8rem); }
+h2 { font-size: clamp(1.9rem, 4vw, 2.7rem); font-weight: 600; }
+h3 { font-size: 1.3rem; font-weight: 600; }
+p { margin: 0; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+
+/* Header and navigation */
+.site-header {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 60;
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+.bar { display: flex; align-items: center; gap: 16px; min-height: 64px; }
+.brand {
+  display: flex; align-items: center; gap: 10px;
+  font-family: var(--font-display); font-weight: 700; font-size: 1.5rem;
+  letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--fg); text-decoration: none;
+}
+.brand svg { width: 26px; height: 26px; fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.nav { margin-left: auto; }
+.nav ul { display: flex; gap: 4px; list-style: none; margin: 0; padding: 0; }
+.nav a {
+  display: block; padding: 10px 14px; color: var(--muted);
+  text-decoration: none; font-weight: 500; font-size: 0.95rem;
+  border-bottom: 2px solid transparent;
+}
+.nav a:hover { color: var(--fg); }
+.nav a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+.tools { display: flex; gap: 8px; }
+.icon-btn {
+  width: 44px; height: 44px; display: inline-flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid var(--line); color: var(--fg); cursor: pointer; border-radius: 4px;
+}
+.icon-btn:hover { border-color: var(--accent); }
+.icon-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.icon-btn .half { fill: currentColor; }
+.menu-btn { display: none; }
+@media (max-width: 860px) {
+  .menu-btn { display: inline-flex; }
+  .tools { margin-left: auto; }
+  .nav {
+    display: none; position: absolute; left: 0; right: 0; top: 100%;
+    margin: 0; background: var(--bg); border-bottom: 1px solid var(--line);
+  }
+  .nav.open { display: block; }
+  .nav ul { flex-direction: column; gap: 0; padding: 4px max(16px, env(safe-area-inset-right, 0px)) 12px max(16px, env(safe-area-inset-left, 0px)); }
+  .nav a { padding: 14px 4px; border-bottom: 1px solid var(--line); }
+  .nav a[aria-current="page"] { border-bottom-color: var(--accent); }
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 46px; padding: 0 22px; font: inherit; font-weight: 600;
+  letter-spacing: 0.02em; text-decoration: none; cursor: pointer;
+  border: 1px solid transparent; border-radius: 4px;
+}
+.btn-primary { background: var(--accent); color: var(--accent-ink); }
+.btn-primary:hover { filter: brightness(1.08); }
+.btn-ghost { background: transparent; color: var(--fg); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--accent); }
+
+/* Shared text */
+.eyebrow { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); margin-bottom: 14px; }
+.lede { font-size: 1.1rem; color: var(--muted); max-width: 60ch; margin-top: 18px; }
+.note { color: var(--muted); max-width: 70ch; margin-top: 12px; font-size: 0.95rem; }
+.hint { font-size: 0.8rem; color: var(--muted); }
+
+/* Hero */
+.hero { border-bottom: 1px solid var(--line); }
+.hero-grid {
+  display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 48px; align-items: center; padding-block: 56px 52px;
+}
+@media (max-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 36px 40px; } }
+.hero-copy { min-width: 0; }
+.cta-row { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.hero-stats { display: flex; flex-wrap: wrap; gap: 12px 36px; margin: 36px 0 0; padding-top: 18px; border-top: 1px solid var(--line); }
+.hero-stats dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.hero-stats dd { margin: 2px 0 0; font-family: var(--font-display); font-size: 2rem; font-weight: 600; }
+
+.blueprint-panel {
+  margin: 0; padding: 24px; min-width: 0;
+  border: 1px solid var(--line); background-color: var(--surface);
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.blueprint-panel figcaption { margin-top: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 16px; font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.06em; color: var(--muted); }
+.blueprint-panel figcaption strong { color: var(--accent); font-weight: 500; }
+
+svg.blueprint { display: block; width: 100%; height: auto; max-width: 100%; }
+.blueprint .ground { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 4 6; fill: none; }
+.blueprint .body { fill: var(--bg); stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.blueprint .glass { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-linejoin: round; }
+.blueprint .detail { fill: none; stroke: var(--accent); stroke-width: 1.5; opacity: 0.7; stroke-linecap: round; }
+.blueprint .tyre { fill: var(--surface); stroke: var(--fg); stroke-width: 2.5; }
+.blueprint .hub { fill: none; stroke: var(--muted); stroke-width: 2; }
+
+/* Sections */
+.section { padding-block: 64px; }
+.section.tight { padding-top: 8px; }
+.section-alt { background: var(--surface); border-block: 1px solid var(--line); }
+.section-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px; }
+#top5, #compare { scroll-margin-top: calc(80px + env(safe-area-inset-top, 0px)); }
+.page-head { padding-bottom: 28px; }
+
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.seg button {
+  min-height: 42px; padding: 0 16px; background: transparent; border: 0;
+  color: var(--muted); font: inherit; font-weight: 500; cursor: pointer;
+}
+.seg button + button { border-left: 1px solid var(--line); }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+
+/* Car cards */
+.car-list { display: grid; gap: 24px; margin-top: 32px; }
+.car {
+  display: grid; grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--line); background: var(--surface);
+}
+@media (min-width: 900px) { .car { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
+.car-visual {
+  position: relative; display: flex; align-items: center; min-width: 0;
+  padding: 56px 24px 32px;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--line) 60%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  border-bottom: 1px solid var(--line);
+}
+@media (min-width: 900px) { .car-visual { border-bottom: 0; border-right: 1px solid var(--line); } }
+.rank {
+  position: absolute; top: 16px; left: 20px;
+  font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
+}
+.car-info { padding: 28px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.maker { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.car-info h3 { font-size: clamp(1.9rem, 4vw, 2.6rem); }
+.price { font-family: var(--font-display); font-size: clamp(2.6rem, 6vw, 3.6rem); font-weight: 600; line-height: 1; color: var(--accent); }
+.price small { display: block; margin-top: 6px; font-family: var(--font-mono); font-size: 0.72rem; font-weight: 400; letter-spacing: 0.08em; color: var(--muted); }
+.blurb { color: var(--muted); max-width: 62ch; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px 24px; margin: 6px 0 0; }
+.facts div { border-top: 1px solid var(--line); padding-top: 8px; min-width: 0; }
+.facts dt { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-size: 0.95rem; overflow-wrap: anywhere; }
+
+/* Comparison bars */
+.bars { display: grid; gap: 18px; margin-top: 32px; }
+.bar-row { display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr) auto; gap: 8px 16px; align-items: center; }
+.bar-name { font-weight: 500; }
+.bar-track { height: 16px; background: var(--surface-2); }
+.bar-fill { height: 100%; width: calc(var(--p) * 1%); background: var(--accent); transform-origin: left; animation: grow 0.9s ease-out both; }
+.bar-val { font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; font-variant-numeric: tabular-nums; min-width: 4.5ch; text-align: right; }
+@keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (max-width: 560px) {
+  .bar-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .bar-name { grid-column: 1 / -1; }
+}
+
+.cta-inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 20px; }
+
+/* Forms and panels */
+.split { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: start; }
+@media (max-width: 900px) { .split { grid-template-columns: minmax(0, 1fr); } }
+.panel { border: 1px solid var(--line); background: var(--surface); padding: 28px; min-width: 0; }
+@media (max-width: 520px) { .panel { padding: 20px; } }
+.aside h2 { font-size: 1.8rem; margin-bottom: 16px; }
+.plain { margin: 0 0 16px; padding-left: 1.1rem; color: var(--muted); display: grid; gap: 10px; }
+.demo-note { font-size: 0.85rem; padding: 10px 12px; margin-bottom: 22px; border: 1px dashed var(--line); color: var(--muted); }
+.form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 20px; margin-bottom: 20px; }
+@media (max-width: 640px) { .form-grid { grid-template-columns: minmax(0, 1fr); } }
+.span-2 { grid-column: 1 / -1; }
+.field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+label { font-weight: 600; font-size: 0.9rem; }
+.opt { font-weight: 400; color: var(--muted); }
+input, select, textarea {
+  width: 100%; min-height: 46px; padding: 10px 12px; font: inherit; color: var(--fg);
+  background: var(--bg); border: 1px solid var(--line); border-radius: 4px;
+}
+textarea { resize: vertical; min-height: 140px; }
+input:hover, select:hover, textarea:hover { border-color: var(--muted); }
+input[aria-invalid="true"], select[aria-invalid="true"], textarea[aria-invalid="true"] { border-color: var(--bad); }
+.err { min-height: 1.2em; font-size: 0.82rem; color: var(--bad); }
+.check { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: 0.92rem; }
+input[type="checkbox"] { width: 20px; height: 20px; min-height: 0; margin: 2px 0 0; accent-color: var(--accent); flex: none; }
+.pw { position: relative; }
+.pw input { padding-right: 72px; }
+.pw-toggle {
+  position: absolute; right: 4px; top: 4px; height: 38px; padding: 0 12px;
+  background: transparent; border: 0; color: var(--accent); font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+}
+.meter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; height: 4px; }
+.meter span { background: var(--line); }
+.meter[data-level="1"] span.on { background: var(--bad); }
+.meter[data-level="2"] span.on, .meter[data-level="3"] span.on { background: var(--accent); }
+.meter[data-level="4"] span.on { background: var(--good); }
+.count { text-align: right; font-variant-numeric: tabular-nums; }
+
+.success { border: 1px solid var(--good); padding: 24px; display: grid; gap: 14px; }
+.success h2 { font-size: 2rem; }
+.success p { color: var(--muted); }
+.summary { display: grid; gap: 8px; margin: 0; }
+.summary div { display: flex; flex-wrap: wrap; gap: 4px 16px; border-top: 1px solid var(--line); padding-top: 8px; }
+.summary dt { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); min-width: 90px; }
+.summary dd { margin: 0; overflow-wrap: anywhere; }
+.success .btn { justify-self: start; }
+
+.copyrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.copyrow .label { display: block; font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); }
+.copyrow .value { display: block; overflow-wrap: anywhere; user-select: all; }
+.copy-btn { min-height: 38px; padding: 0 14px; background: transparent; border: 1px solid var(--line); color: var(--fg); font: inherit; font-size: 0.85rem; cursor: pointer; border-radius: 4px; flex: none; }
+.copy-btn:hover { border-color: var(--accent); }
+.faq { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 18px; }
+.faq h3 { margin-bottom: 10px; }
+.faq details { border-top: 1px solid var(--line); padding: 10px 0; }
+.faq summary { cursor: pointer; font-weight: 500; }
+.faq details p { color: var(--muted); margin-top: 8px; font-size: 0.92rem; }
+
+/* About */
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; margin-top: 24px; }
+.cols .panel h3 { margin-bottom: 10px; font-size: 1.5rem; }
+.cols .panel p:not(.maker) { color: var(--muted); }
+.cols .panel .maker { margin-bottom: 8px; color: var(--accent); }
+.subhead { margin-top: 56px; }
+#view-about .cta-row { margin-top: 32px; }
+
+/* Footer */
+.site-footer { border-top: 1px solid var(--line); padding-block: 28px 36px; margin-top: 24px; }
+.foot { display: grid; gap: 8px; font-size: 0.85rem; color: var(--muted); }
+.sources a { color: var(--muted); }
+.sources a:hover { color: var(--accent); }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+</style>
+
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap bar">
+    <a class="brand" href="#home" aria-label="Apex Vault home">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20 12 4l9 16"/><path d="M7.5 14h9"/></svg>
+      <span>Apex Vault</span>
+    </a>
+    <nav class="nav" id="site-nav" aria-label="Main">
+      <ul>
+        <li><a href="#home" data-route="home">Home</a></li>
+        <li><a href="#top5" data-route="top5">Top 5</a></li>
+        <li><a href="#about" data-route="about">About</a></li>
+        <li><a href="#register" data-route="register">Register</a></li>
+        <li><a href="#contact" data-route="contact">Contact</a></li>
+      </ul>
+    </nav>
+    <div class="tools">
+      <button class="icon-btn" id="theme-btn" type="button" aria-label="Switch theme">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" class="half"/></svg>
+      </button>
+      <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- HOME -->
+  <div id="view-home">
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Apex Vault Motors &middot; Ranked by reported price &middot; December 2026</p>
+          <h1>The world&rsquo;s five most expensive new cars</h1>
+          <p class="lede">Coachbuilt one-offs and hand-finished hypercars, ranked by what their owners reportedly paid, with how many exist and what makes each one cost so much.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="#top5">See the ranking</a>
+            <a class="btn btn-ghost" href="#register">Join the Vault</a>
+          </div>
+          <dl class="hero-stats">
+            <div><dt>Cars ranked</dt><dd>5</dd></div>
+            <div><dt>Built across all five</dt><dd>12</dd></div>
+            <div><dt>Combined price</dt><dd>&asymp; $107M</dd></div>
+          </dl>
+        </div>
+        <figure class="blueprint-panel hero-art" id="hero-art"></figure>
+      </div>
+    </section>
+
+    <section class="section" id="top5">
+      <div class="wrap">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">The ranking</p>
+            <h2>Top 5 by reported price</h2>
+          </div>
+          <div class="seg" role="group" aria-label="Sort the cars">
+            <button type="button" data-sort="price" aria-pressed="true">Price</button>
+            <button type="button" data-sort="rare" aria-pressed="false">Rarest</button>
+            <button type="button" data-sort="new" aria-pressed="false">Newest</button>
+          </div>
+        </div>
+        <p class="note">The two Rolls-Royce coachbuilds are luxury grand tourers rather than track-bred supercars, but they sit above every hypercar on every &ldquo;most expensive new car&rdquo; list, so they are included. Rank always refers to price.</p>
+        <noscript><p class="note">The ranking needs JavaScript to display.</p></noscript>
+        <div class="car-list" id="car-list"></div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="compare">
+      <div class="wrap">
+        <p class="eyebrow">Side by side</p>
+        <h2>How far apart are they?</h2>
+        <p class="note">Bar length is proportional to reported price. Makers rarely publish prices, so every figure is an estimate and outlets differ by a few million dollars.</p>
+        <div class="bars" id="bars"></div>
+      </div>
+    </section>
+
+    <section class="section cta-band">
+      <div class="wrap cta-inner">
+        <div>
+          <h2>Follow the next record</h2>
+          <p class="note">Register your interest and pick the car you would take home.</p>
+        </div>
+        <a class="btn btn-primary" href="#register">Register now</a>
+      </div>
+    </section>
+  </div>
+
+  <!-- ABOUT -->
+  <div id="view-about" hidden>
+    <section class="section page-head">
+      <div class="wrap">
+        <p class="eyebrow">Example company</p>
+        <h1 class="h1-sm">About Apex Vault Motors</h1>
+        <p class="lede">A luxury car house invented for this demo. It follows the most expensive cars ever sold new and the companies that build them.</p>
+      </div>
+    </section>
+    <section class="section tight">
+      <div class="wrap">
+        <div class="cols">
+          <article class="panel">
+            <h3>What we do</h3>
+            <p>We track record prices for coachbuilt cars and hypercars, and keep a members&rsquo; list for people who follow them.</p>
+          </article>
+          <article class="panel">
+            <h3>How we rank</h3>
+            <p>By reported price when new, compared across several outlets. Prices are estimates, not quotes from the makers.</p>
+          </article>
+          <article class="panel">
+            <h3>What we don&rsquo;t do</h3>
+            <p>We do not sell cars or take payments. Apex Vault Motors is fictional and exists only on this site.</p>
+          </article>
+        </div>
+
+        <h2 class="subhead">The companies behind the top five</h2>
+        <p class="note">Three of the five cars come from one maker. Rolls-Royce holds ranks 1, 2 and 5.</p>
+        <div class="cols">
+          <article class="panel">
+            <p class="maker">Ranks 1, 2 and 5</p>
+            <h3>Rolls-Royce Motor Cars</h3>
+            <p>Builds its one-off Coachbuild cars at its Goodwood home in West Sussex, England: the La Rose Noire Droptail, the Boat Tail and the Sweptail.</p>
+          </article>
+          <article class="panel">
+            <p class="maker">Rank 3</p>
+            <h3>Bugatti</h3>
+            <p>The French hypercar maker based in Molsheim. La Voiture Noire is the most expensive new Bugatti ever made.</p>
+          </article>
+          <article class="panel">
+            <p class="maker">Rank 4</p>
+            <h3>Pagani</h3>
+            <p>The Italian maker whose first car was the Zonda. It built just three Zonda HP Barchettas.</p>
+          </article>
+        </div>
+        <div class="cta-row">
+          <a class="btn btn-primary" href="#top5">See the ranking</a>
+          <a class="btn btn-ghost" href="#contact">Contact the company</a>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- REGISTER -->
+  <div id="view-register" hidden>
+    <section class="section page-head">
+      <div class="wrap">
+        <p class="eyebrow">Members&rsquo; list</p>
+        <h1 class="h1-sm">Join the Vault</h1>
+        <p class="lede">Tell us who you are and which of the five you would choose. All fields marked with an asterisk are required.</p>
+      </div>
+    </section>
+    <section class="section tight">
+      <div class="wrap split">
+        <div class="panel">
+          <p class="demo-note">This is a demonstration site. Nothing you type here is sent or stored.</p>
+          <form id="register-form" novalidate>
+            <div class="form-grid">
+              <div class="field span-2">
+                <label for="reg-name">Full name <span aria-hidden="true">*</span></label>
+                <input id="reg-name" name="name" type="text" autocomplete="name" data-rule="name" aria-describedby="err-reg-name" required>
+                <p class="err" id="err-reg-name" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="reg-email">Email <span aria-hidden="true">*</span></label>
+                <input id="reg-email" name="email" type="email" autocomplete="email" inputmode="email" data-rule="email" aria-describedby="err-reg-email" required>
+                <p class="err" id="err-reg-email" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="reg-phone">Phone <span class="opt">(optional)</span></label>
+                <input id="reg-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" data-rule="phone" aria-describedby="err-reg-phone">
+                <p class="err" id="err-reg-phone" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="reg-country">Country <span aria-hidden="true">*</span></label>
+                <select id="reg-country" name="country" data-rule="country" aria-describedby="err-reg-country" required>
+                  <option value="">Choose a country</option>
+                  <option>United States</option>
+                  <option>United Kingdom</option>
+                  <option>India</option>
+                  <option>United Arab Emirates</option>
+                  <option>Germany</option>
+                  <option>France</option>
+                  <option>Italy</option>
+                  <option>Japan</option>
+                  <option>Other</option>
+                </select>
+                <p class="err" id="err-reg-country" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="reg-car">Favourite car <span aria-hidden="true">*</span></label>
+                <select id="reg-car" name="car" data-rule="car" aria-describedby="err-reg-car" required>
+                  <option value="">Choose one of the five</option>
+                  <option>Rolls-Royce La Rose Noire Droptail</option>
+                  <option>Rolls-Royce Boat Tail</option>
+                  <option>Bugatti La Voiture Noire</option>
+                  <option>Pagani Zonda HP Barchetta</option>
+                  <option>Rolls-Royce Sweptail</option>
+                </select>
+                <p class="err" id="err-reg-car" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="reg-password">Password <span aria-hidden="true">*</span></label>
+                <div class="pw">
+                  <input id="reg-password" name="password" type="password" autocomplete="new-password" data-rule="password" aria-describedby="pw-label err-reg-password" required>
+                  <button type="button" class="pw-toggle" data-target="reg-password" aria-label="Show password">Show</button>
+                </div>
+                <div class="meter" id="pw-meter" data-level="0" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+                <p class="hint" id="pw-label">At least 8 characters with upper case, lower case and a number.</p>
+                <p class="err" id="err-reg-password" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="reg-confirm">Confirm password <span aria-hidden="true">*</span></label>
+                <div class="pw">
+                  <input id="reg-confirm" name="confirm" type="password" autocomplete="new-password" data-rule="confirm" aria-describedby="err-reg-confirm" required>
+                  <button type="button" class="pw-toggle" data-target="reg-confirm" aria-label="Show password confirmation">Show</button>
+                </div>
+                <p class="err" id="err-reg-confirm" aria-live="polite"></p>
+              </div>
+              <div class="field span-2">
+                <label class="check" for="reg-terms">
+                  <input id="reg-terms" name="terms" type="checkbox" data-rule="terms" aria-describedby="err-reg-terms">
+                  <span>I understand this is a demo and agree to the terms of use. <span aria-hidden="true">*</span></span>
+                </label>
+                <p class="err" id="err-reg-terms" aria-live="polite"></p>
+              </div>
+              <div class="field span-2">
+                <label class="check" for="reg-news">
+                  <input id="reg-news" name="news" type="checkbox">
+                  <span>Tell me when a new record price is reported.</span>
+                </label>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Create my membership</button>
+          </form>
+
+          <div class="success" id="reg-success" tabindex="-1" hidden>
+            <h2>Welcome, <span id="reg-success-name"></span></h2>
+            <p>Your details were checked and accepted. Because this is a demonstration site, nothing was sent or saved.</p>
+            <dl class="summary">
+              <div><dt>Email</dt><dd id="reg-success-email"></dd></div>
+              <div><dt>Country</dt><dd id="reg-success-country"></dd></div>
+              <div><dt>Favourite</dt><dd id="reg-success-car"></dd></div>
+            </dl>
+            <button class="btn btn-ghost" type="button" id="reg-again">Register someone else</button>
+          </div>
+        </div>
+
+        <aside class="panel aside">
+          <h2>What the Vault is for</h2>
+          <ul class="plain">
+            <li>A short list of record-priced cars, updated when a new price is reported.</li>
+            <li>One favourite car to follow, chosen from the top five.</li>
+            <li>No payment details, ever. Registration asks for contact basics only.</li>
+          </ul>
+          <p class="hint">Passwords must be at least 8 characters and mix upper case, lower case and numbers.</p>
+        </aside>
+      </div>
+    </section>
+  </div>
+
+  <!-- CONTACT -->
+  <div id="view-contact" hidden>
+    <section class="section page-head">
+      <div class="wrap">
+        <p class="eyebrow">Get in touch</p>
+        <h1 class="h1-sm">Contact</h1>
+        <p class="lede">Spotted a price that has changed, or want to suggest a car? Send a note.</p>
+      </div>
+    </section>
+    <section class="section tight">
+      <div class="wrap split">
+        <div class="panel">
+          <p class="demo-note">This is a demonstration site. Messages are checked here but not sent.</p>
+          <form id="contact-form" novalidate>
+            <div class="form-grid">
+              <div class="field">
+                <label for="c-name">Your name <span aria-hidden="true">*</span></label>
+                <input id="c-name" name="name" type="text" autocomplete="name" data-rule="name" aria-describedby="err-c-name" required>
+                <p class="err" id="err-c-name" aria-live="polite"></p>
+              </div>
+              <div class="field">
+                <label for="c-email">Email <span aria-hidden="true">*</span></label>
+                <input id="c-email" name="email" type="email" autocomplete="email" inputmode="email" data-rule="email" aria-describedby="err-c-email" required>
+                <p class="err" id="err-c-email" aria-live="polite"></p>
+              </div>
+              <div class="field span-2">
+                <label for="c-subject">Subject <span aria-hidden="true">*</span></label>
+                <select id="c-subject" name="subject" data-rule="subject" aria-describedby="err-c-subject" required>
+                  <option value="">Choose a subject</option>
+                  <option>Price correction</option>
+                  <option>Suggest a car</option>
+                  <option>Press or media</option>
+                  <option>Something else</option>
+                </select>
+                <p class="err" id="err-c-subject" aria-live="polite"></p>
+              </div>
+              <div class="field span-2">
+                <label for="c-message">Message <span aria-hidden="true">*</span></label>
+                <textarea id="c-message" name="message" rows="6" maxlength="500" data-rule="message" aria-describedby="c-count err-c-message" required></textarea>
+                <p class="hint count" id="c-count">0 / 500</p>
+                <p class="err" id="err-c-message" aria-live="polite"></p>
+              </div>
+            </div>
+            <button class="btn btn-primary" type="submit">Send message</button>
+          </form>
+
+          <div class="success" id="c-success" tabindex="-1" hidden>
+            <h2>Thanks, <span id="c-success-name"></span></h2>
+            <p>Your message passed every check. Because this is a demonstration site, it was not sent.</p>
+            <button class="btn btn-ghost" type="button" id="c-again">Write another</button>
+          </div>
+        </div>
+
+        <aside class="panel aside">
+          <h2>Placeholder details</h2>
+          <div class="copyrow">
+            <div><span class="label">Email</span><span class="value" id="copy-email">hello@apexvault.example</span></div>
+            <button type="button" class="copy-btn" data-copy="hello@apexvault.example" data-target="copy-email">Copy</button>
+          </div>
+          <div class="copyrow">
+            <div><span class="label">Phone</span><span class="value" id="copy-phone">+1 555 010 0199</span></div>
+            <button type="button" class="copy-btn" data-copy="+1 555 010 0199" data-target="copy-phone">Copy</button>
+          </div>
+          <div class="faq">
+            <h3>Where do the prices come from?</h3>
+            <details>
+              <summary>Why do figures differ between sources?</summary>
+              <p>Coachbuilders and hypercar makers almost never publish prices. Outlets report estimates from owners, dealers and press briefings, so one car can appear at two different values.</p>
+            </details>
+            <details>
+              <summary>Why only new cars?</summary>
+              <p>Classic cars at auction, such as a 1962 Ferrari 250 GTO that sold for $48.4 million in 2018, follow a different market, so this list covers cars sold new.</p>
+            </details>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot">
+    <p>Apex Vault Motors is a fictional example company on a demonstration website. Prices are reported estimates and may have changed.</p>
+    <p class="sources">Sources:
+      <a href="https://carbuzz.com/features/most-expensive-car" target="_blank" rel="noopener">CarBuzz</a>,
+      <a href="https://jalopnik.com/the-rolls-royce-droptail-is-the-most-expensive-new-car-1850764334" target="_blank" rel="noopener">Jalopnik</a>,
+      <a href="https://www.rac.co.uk/drive/advice/driving-advice/most-expensive-cars-in-the-world" target="_blank" rel="noopener">RAC</a>,
+      <a href="https://blog.sothebysrealty.co.uk/the-journal/most-expensive-cars-in-the-world" target="_blank" rel="noopener">Sotheby&rsquo;s Realty</a>,
+      <a href="https://www.spinny.com/blog/most-expensive-cars-in-the-world/" target="_blank" rel="noopener">Spinny</a>
+    </p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Data ---------- */
+  var CARS = [
+    {
+      id: 'droptail', rank: 1, maker: 'Rolls-Royce', name: 'La Rose Noire Droptail', short: 'La Rose Noire Droptail',
+      year: 2023, price: 30, units: 4,
+      blurb: 'The most expensive new car reported so far. Four unique commissions are planned, and the first has a cabin pieced together from 1,603 black sycamore veneers laid out like falling rose petals.',
+      facts: [['Reported price', '$30M (some outlets say $32M)'], ['Built', '4 unique commissions'], ['Body', 'Coachbuilt two-seat roadster'], ['Signature', '1,603 veneer pieces in the cabin']]
+    },
+    {
+      id: 'boattail', rank: 2, maker: 'Rolls-Royce', name: 'Boat Tail', short: 'Boat Tail',
+      year: 2021, price: 28, units: 3,
+      blurb: 'Unveiled at Goodwood in May 2021 and styled after the J-Class racing yachts of the 1920s and 30s. Three were built, each to its owner’s wishes, with a rear deck that opens into a hosting suite.',
+      facts: [['Reported price', '$28M (about £22M)'], ['Built', '3'], ['Unveiled', 'May 27, 2021'], ['Inspiration', 'J-Class racing yachts']]
+    },
+    {
+      id: 'noire', rank: 3, maker: 'Bugatti', name: 'La Voiture Noire', short: 'La Voiture Noire',
+      year: 2019, price: 18.7, units: 1,
+      blurb: 'A one-off grand tourer built on the Chiron, shown at Geneva in 2019 as a tribute to Jean Bugatti’s Type 57 SC Atlantic. Hand-sculpted black carbon fibre, six exhausts and a fin down its spine.',
+      facts: [['Reported price', '$18.7M (some outlets say $18.9M)'], ['Built', '1, with a single owner'], ['Power', '1,479 hp, 8.0 L quad-turbo W16'], ['Wheelbase', '25 cm longer than a Chiron']]
+    },
+    {
+      id: 'zonda', rank: 4, maker: 'Pagani', name: 'Zonda HP Barchetta', short: 'Zonda HP Barchetta',
+      year: 2017, price: 17.5, units: 3,
+      blurb: 'An open-cockpit Zonda of which only three exist, which makes it one of the rarest road cars ever built. The Zonda was the first car Pagani Automobili produced.',
+      facts: [['Reported price', '$17.5M'], ['Built', '3'], ['0 to 60 mph', 'Under 3.4 seconds'], ['Top speed', '220 mph']]
+    },
+    {
+      id: 'sweptail', rank: 5, maker: 'Rolls-Royce', name: 'Sweptail', short: 'Sweptail',
+      year: 2017, price: 12.8, units: 1,
+      blurb: 'Commissioned in 2013 and unveiled in 2017, the one-off Sweptail was the most expensive new car in the world at launch. Rolls-Royce followed it with the Boat Tail in 2021.',
+      facts: [['Reported price', '$12.8M (about £10M)'], ['Built', '1'], ['Commissioned', '2013'], ['Unveiled', '2017']]
+    }
+  ];
+
+  /* Simple line profiles on a 600 x 220 canvas. Wheels sit at x=150 and x=450. */
+  var BOTTOM = ' L490 150 A40 40 0 0 0 410 150 L190 150 A40 40 0 0 0 110 150 Z';
+  var PROFILES = {
+    droptail: {
+      body: 'M30 150 L30 128 Q32 114 58 110 L214 98 L240 66 L252 68 L246 100 L470 108 Q540 116 566 150' + BOTTOM,
+      extra: 'M262 102 L262 128 M330 106 L330 128'
+    },
+    boattail: {
+      body: 'M30 150 L30 130 Q34 116 60 112 L200 100 Q250 64 300 62 Q380 62 470 100 Q540 126 582 140 L574 150' + BOTTOM,
+      glass: 'M208 99 Q252 68 300 67 Q360 67 410 90 Z',
+      extra: 'M420 106 Q500 120 560 140'
+    },
+    noire: {
+      body: 'M30 150 L30 134 Q34 120 70 114 L190 100 Q240 64 330 62 Q460 66 530 108 L570 128 Q580 140 572 150' + BOTTOM,
+      glass: 'M198 99 Q242 70 330 68 Q420 72 468 98 Z',
+      extra: 'M250 64 L540 112'
+    },
+    zonda: {
+      body: 'M30 150 L30 136 Q40 120 80 114 L200 104 L228 80 L240 80 L244 104 L400 108 L470 90 L486 66 L500 66 L500 100 Q560 112 568 150' + BOTTOM,
+      extra: 'M300 108 L300 130 M400 108 L420 128'
+    },
+    sweptail: {
+      body: 'M30 150 L30 130 Q34 116 60 112 L190 100 Q235 66 300 64 Q360 62 400 66 Q500 90 560 138 L566 150' + BOTTOM,
+      glass: 'M198 99 Q238 72 300 70 Q360 68 396 74 L430 100 Z'
+    }
+  };
+
+  /* ---------- Helpers ---------- */
+  var $ = function (sel, root) { return (root || document).querySelector(sel); };
+  var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+  var usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+  function priceShort(p) { return '$' + (p % 1 === 0 ? p : p.toFixed(1)) + 'M'; }
+
+  function carSVG(c) {
+    var p = PROFILES[c.id];
+    return '<svg class="blueprint" viewBox="0 0 600 220" role="img" aria-label="Line drawing of the ' + c.maker + ' ' + c.name + '">' +
+      '<line class="ground" x1="16" y1="183" x2="584" y2="183"/>' +
+      '<path class="body" d="' + p.body + '"/>' +
+      (p.glass ? '<path class="glass" d="' + p.glass + '"/>' : '') +
+      (p.extra ? '<path class="detail" d="' + p.extra + '"/>' : '') +
+      '<circle class="tyre" cx="150" cy="150" r="32"/><circle class="hub" cx="150" cy="150" r="13"/>' +
+      '<circle class="tyre" cx="450" cy="150" r="32"/><circle class="hub" cx="450" cy="150" r="13"/>' +
+      '</svg>';
+  }
+
+  /* ---------- Home: hero, ranking, bars ---------- */
+  function renderHero() {
+    var c = CARS[0];
+    $('#hero-art').innerHTML = carSVG(c) +
+      '<figcaption><span>No. 1 &middot; ' + c.maker + ' ' + c.name + '</span><strong>&asymp; ' + usd.format(c.price * 1e6) + '</strong></figcaption>';
+  }
+
+  function cardHTML(c) {
+    var facts = c.facts.map(function (f) { return '<div><dt>' + f[0] + '</dt><dd>' + f[1] + '</dd></div>'; }).join('');
+    return '<article class="car" id="car-' + c.id + '">' +
+      '<div class="car-visual"><span class="rank">Price rank ' + c.rank + ' of 5 &middot; ' + c.year + '</span>' + carSVG(c) + '</div>' +
+      '<div class="car-info">' +
+        '<p class="maker">' + c.maker + '</p>' +
+        '<h3>' + c.name + '</h3>' +
+        '<p class="price">' + priceShort(c.price) + '<small>&asymp; ' + usd.format(c.price * 1e6) + ' &middot; ' + c.units + (c.units === 1 ? ' car built' : ' cars built') + '</small></p>' +
+        '<p class="blurb">' + c.blurb + '</p>' +
+        '<dl class="facts">' + facts + '</dl>' +
+      '</div></article>';
+  }
+
+  var SORTERS = {
+    price: function (a, b) { return b.price - a.price; },
+    rare: function (a, b) { return a.units - b.units || b.price - a.price; },
+    'new': function (a, b) { return b.year - a.year || b.price - a.price; }
+  };
+
+  function renderCars(key) {
+    $('#car-list').innerHTML = CARS.slice().sort(SORTERS[key]).map(cardHTML).join('');
+    $$('.seg button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-sort') === key ? 'true' : 'false'); });
+  }
+
+  function renderBars() {
+    var max = Math.max.apply(null, CARS.map(function (c) { return c.price; }));
+    $('#bars').innerHTML = CARS.map(function (c) {
+      return '<div class="bar-row"><span class="bar-name">' + c.short + '</span>' +
+        '<div class="bar-track" role="img" aria-label="' + c.short + ' ' + priceShort(c.price) + '"><div class="bar-fill" style="--p:' + (c.price / max * 100).toFixed(1) + '"></div></div>' +
+        '<span class="bar-val">' + priceShort(c.price) + '</span></div>';
+    }).join('');
+  }
+
+  $$('.seg button').forEach(function (b) {
+    b.addEventListener('click', function () { renderCars(b.getAttribute('data-sort')); });
+  });
+
+  /* ---------- Routing ---------- */
+  var nav = $('#site-nav');
+  var menuBtn = $('#menu-btn');
+
+  function setMenu(open) {
+    nav.classList.toggle('open', open);
+    menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    menuBtn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+  }
+  menuBtn.addEventListener('click', function () { setMenu(!nav.classList.contains('open')); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') setMenu(false); });
+
+  function route() {
+    var h = (location.hash || '').replace('#', '');
+    var view = (h === 'about' || h === 'register' || h === 'contact') ? h : 'home';
+    ['home', 'about', 'register', 'contact'].forEach(function (v) { $('#view-' + v).hidden = (v !== view); });
+    var active = (h === 'top5' || h === 'about' || h === 'register' || h === 'contact') ? h : 'home';
+    $$('.nav a').forEach(function (a) {
+      if (a.getAttribute('data-route') === active) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+    });
+    if (h === 'top5') { $('#top5').scrollIntoView(); } else { window.scrollTo(0, 0); }
+    setMenu(false);
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- Theme ---------- */
+  var root = document.documentElement;
+  var themeBtn = $('#theme-btn');
+  function effectiveTheme() {
+    var t = root.getAttribute('data-theme');
+    if (t) return t;
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function updateThemeBtn() {
+    themeBtn.setAttribute('aria-label', effectiveTheme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme');
+  }
+  try {
+    var saved = localStorage.getItem('apex-theme');
+    if (saved === 'light' || saved === 'dark') root.setAttribute('data-theme', saved);
+  } catch (e) { /* storage unavailable */ }
+  themeBtn.addEventListener('click', function () {
+    var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    try { localStorage.setItem('apex-theme', next); } catch (e) { /* ignore */ }
+    updateThemeBtn();
+  });
+  updateThemeBtn();
+
+  /* ---------- Form validation ---------- */
+  var EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var RULES = {
+    name: function (v) {
+      v = v.trim();
+      if (!v) return 'Enter your full name.';
+      if (v.length < 2) return 'Your name needs at least 2 characters.';
+      return '';
+    },
+    email: function (v) {
+      v = v.trim();
+      if (!v) return 'Enter your email address.';
+      if (!EMAIL.test(v)) return 'Enter an email like name@example.com.';
+      return '';
+    },
+    phone: function (v) {
+      var d = v.replace(/\D/g, '');
+      if (v.trim() && (d.length < 7 || d.length > 15)) return 'Enter 7 to 15 digits, or leave this blank.';
+      return '';
+    },
+    country: function (v) { return v ? '' : 'Choose your country.'; },
+    car: function (v) { return v ? '' : 'Choose your favourite car.'; },
+    password: function (v) {
+      if (!v) return 'Create a password.';
+      if (v.length < 8) return 'Use at least 8 characters.';
+      if (!/[a-z]/.test(v) || !/[A-Z]/.test(v)) return 'Mix upper case and lower case letters.';
+      if (!/\d/.test(v)) return 'Add at least one number.';
+      return '';
+    },
+    confirm: function (v) {
+      var pw = $('#reg-password').value;
+      if (!v) return 'Type your password again.';
+      if (v !== pw) return 'The two passwords do not match.';
+      return '';
+    },
+    terms: function (checked) { return checked ? '' : 'Tick the box to continue.'; },
+    subject: function (v) { return v ? '' : 'Choose a subject.'; },
+    message: function (v) {
+      v = v.trim();
+      if (!v) return 'Write a message.';
+      if (v.length < 20) return 'Add a little more detail (at least 20 characters).';
+      return '';
+    }
+  };
+
+  function setErr(el, msg) {
+    var err = document.getElementById('err-' + el.id);
+    if (err) err.textContent = msg;
+    el.setAttribute('aria-invalid', msg ? 'true' : 'false');
+  }
+
+  function wireForm(form, onValid) {
+    var fields = $$('[data-rule]', form);
+    function check(el) {
+      var val = el.type === 'checkbox' ? el.checked : el.value;
+      var msg = RULES[el.getAttribute('data-rule')](val);
+      setErr(el, msg);
+      return !msg;
+    }
+    fields.forEach(function (el) {
+      var evt = (el.type === 'checkbox' || el.tagName === 'SELECT') ? 'change' : 'blur';
+      el.addEventListener(evt, function () { el.setAttribute('data-touched', '1'); check(el); });
+      el.addEventListener('input', function () { if (el.getAttribute('data-touched')) check(el); });
+    });
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var first = null;
+      fields.forEach(function (el) {
+        el.setAttribute('data-touched', '1');
+        if (!check(el) && !first) first = el;
+      });
+      if (first) { first.focus(); return; }
+      onValid(form);
+    });
+    return { check: check, fields: fields };
+  }
+
+  function resetForm(form) {
+    form.reset();
+    $$('[data-rule]', form).forEach(function (el) {
+      el.removeAttribute('data-touched');
+      setErr(el, '');
+      el.removeAttribute('aria-invalid');
+    });
+  }
+
+  /* Registration */
+  var regForm = $('#register-form');
+  var regSuccess = $('#reg-success');
+  var regWire = wireForm(regForm, function (form) {
+    var name = $('#reg-name').value.trim();
+    $('#reg-success-name').textContent = name.split(/\s+/)[0];
+    $('#reg-success-email').textContent = $('#reg-email').value.trim();
+    $('#reg-success-country').textContent = $('#reg-country').value;
+    $('#reg-success-car').textContent = $('#reg-car').value;
+    form.hidden = true;
+    regSuccess.hidden = false;
+    regSuccess.focus();
+  });
+  $('#reg-again').addEventListener('click', function () {
+    resetForm(regForm);
+    updateMeter('');
+    regSuccess.hidden = true;
+    regForm.hidden = false;
+    $('#reg-name').focus();
+  });
+
+  var meter = $('#pw-meter');
+  var meterSpans = $$('span', meter);
+  var meterLabel = $('#pw-label');
+  var PW_HINT = 'At least 8 characters with upper case, lower case and a number.';
+  var LEVEL_TEXT = ['', 'Weak password', 'Fair password', 'Good password', 'Strong password'];
+  function updateMeter(v) {
+    var score = 0;
+    if (v.length >= 8) score++;
+    if (/[a-z]/.test(v) && /[A-Z]/.test(v)) score++;
+    if (/\d/.test(v)) score++;
+    if (/[^A-Za-z0-9]/.test(v) || v.length >= 12) score++;
+    if (!v) score = 0;
+    meter.setAttribute('data-level', String(score));
+    meterSpans.forEach(function (s, i) { s.classList.toggle('on', i < score); });
+    meterLabel.textContent = v ? LEVEL_TEXT[score] || LEVEL_TEXT[1] : PW_HINT;
+  }
+  $('#reg-password').addEventListener('input', function (e) {
+    updateMeter(e.target.value);
+    var confirm = $('#reg-confirm');
+    if (confirm.getAttribute('data-touched')) regWire.check(confirm);
+  });
+
+  $$('.pw-toggle').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var input = document.getElementById(btn.getAttribute('data-target'));
+      var show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'Hide' : 'Show';
+      btn.setAttribute('aria-label', (show ? 'Hide' : 'Show') + (input.id === 'reg-confirm' ? ' password confirmation' : ' password'));
+    });
+  });
+
+  /* Contact */
+  var cForm = $('#contact-form');
+  var cSuccess = $('#c-success');
+  wireForm(cForm, function (form) {
+    $('#c-success-name').textContent = $('#c-name').value.trim().split(/\s+/)[0];
+    form.hidden = true;
+    cSuccess.hidden = false;
+    cSuccess.focus();
+  });
+  var msg = $('#c-message');
+  var count = $('#c-count');
+  msg.addEventListener('input', function () { count.textContent = msg.value.length + ' / 500'; });
+  $('#c-again').addEventListener('click', function () {
+    resetForm(cForm);
+    count.textContent = '0 / 500';
+    cSuccess.hidden = true;
+    cForm.hidden = false;
+    $('#c-name').focus();
+  });
+
+  /* Copy buttons */
+  $$('.copy-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var text = btn.getAttribute('data-copy');
+      var target = document.getElementById(btn.getAttribute('data-target'));
+      function flash(label) {
+        btn.textContent = label;
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1600);
+      }
+      function fallback() {
+        var r = document.createRange();
+        r.selectNodeContents(target);
+        var s = window.getSelection();
+        s.removeAllRanges();
+        s.addRange(r);
+        flash('Selected');
+      }
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () { flash('Copied'); }, fallback);
+        } else { fallback(); }
+      } catch (e) { fallback(); }
+    });
+  });
+
+  /* ---------- Start ---------- */
+  renderHero();
+  renderCars('price');
+  renderBars();
+  route();
+})();
+
+</script>
+</body>
+</html>
